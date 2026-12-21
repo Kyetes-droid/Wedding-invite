@@ -609,7 +609,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { path?: Pat
    renderer.toneMappingExposure=THREE.MathUtils.lerp(day.exp,dusk.exp,d);
    for(const g of glows)g.material.opacity=Math.min(1,d*1.3)*g.userData.base;
    if(typeof clouds!=='undefined')for(const c of clouds)c.material.color.setRGB(1,1-d*.25,1-d*.4);
-   if(typeof bloom!=='undefined')bloom.strength=.3+d*.5;
+   if(typeof bloom!=='undefined')bloom.strength=.2+d*.22;
    lampLight.intensity=6+d*30;hallLight.intensity=d*28;yardLight.intensity=d*40;
   }
 
@@ -633,7 +633,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { path?: Pat
     ao.overrideVisibility = function () { ov(); scene.traverse((o) => { if (o.isSprite || (o.material && o.material.transparent && !o.material.alphaTest)) o.visible = false; }); };
     composer.addPass(ao);
   }
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.5, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.25, 0.4, 0.96);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
