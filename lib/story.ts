@@ -1,7 +1,7 @@
 import { couple, type EventConfig } from "./event";
 import { filmShots } from "./photos";
 
-export type Block = { kind: "eyebrow" | "script" | "names" | "big" | "text" | "small" | "event" | "card" | "address" | "emblem"; text: string; delay?: number /* extra ms before this line appears */ };
+export type Block = { kind: "eyebrow" | "tamil" | "script" | "names" | "big" | "text" | "small" | "event" | "card" | "address" | "emblem"; text: string; delay?: number /* extra ms before this line appears */ };
 /** Length of every slide-to-slide transition. Long and soft: nothing snaps. */
 export const OVERLAP_MS = 2800;
 
@@ -26,6 +26,8 @@ export type Scene = {
   ombre?: boolean; // soft dark glow in the centre for the text, pattern showing at the edges (for busy pattern backgrounds)
   tint?: string; // ombre colour as "r g b", e.g. "40 4 6"
   flat?: boolean; // decorative frame artwork: no dark photo overlay, so its colours stay true
+  top?: boolean; // lines sit high on the screen, leaving the middle and bottom to the picture
+  world?: "palace"; // play over the live 3D Agaram Palace instead of a photo; neighbouring world scenes share one camera flight
 };
 
 type Derived = {

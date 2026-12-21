@@ -211,3 +211,17 @@
 /* a script-lettered highlight inside a serif line (*like this* in the text) */
 .blk em.hl { font-family: var(--script); font-style: normal; font-weight: 400; color: #f6e1ae; font-size: 1.32em; line-height: 1; padding: 0 0.04em; }
 .blk-big { font-weight: 600; }
+
+/* ===== The live 3D palace (components/PalaceWorld.tsx) =====
+   It sits under the scenes and is already showing when the slide before it turns away. */
+.world { position: absolute; inset: 0; opacity: 0; animation: sc-in 0.05s linear calc(var(--t0) - 200ms) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+.world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.world-fallback { animation: kb-in var(--kb) linear var(--t0) both; }
+.scene.world-scene .scene-shade { background: linear-gradient(180deg, rgba(30, 14, 22, 0.34) 0%, rgba(30, 14, 22, 0.08) 38%, rgba(30, 14, 22, 0.42) 100%); }
+.scene.world-scene.dense .scene-shade { background: linear-gradient(180deg, rgba(30, 14, 22, 0.38), rgba(30, 14, 22, 0.5)); }
+.scene.world-scene .scene-glow { display: none; }
+.scene.ex-world .scene-in { animation: ex-world var(--ov) ease-in-out var(--t1) both; }
+@keyframes ex-world { to { opacity: 0; } }
+/* Tamil lines: no tracking or capitals, which would break the letter joins */
+.blk-tamil { font-family: "Noto Serif Tamil", "Tamil Sangam MN", "Latha", var(--serif); font-size: clamp(1.15rem, 4.8vw, 1.45rem); letter-spacing: 0; color: #f1d9a2; }
+.scene.top .scene-body { justify-content: flex-start; padding-top: calc(5.5rem + env(safe-area-inset-top)); gap: 0.4rem; }

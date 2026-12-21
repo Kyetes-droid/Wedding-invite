@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { OVERLAP_MS, type Scene } from "@/lib/story";
 import Journey from "./Journey";
 import Careers from "./Careers";
+import PalaceWorld from "./PalaceWorld";
 
 type Props = {
   scenes: Scene[];
@@ -76,6 +77,9 @@ export default function Story({ scenes, startDelay, leaving, onFinish, onReplay,
     t = t1;
     return { t0, t1 };
   });
+  // one continuous 3D flight under every scene marked world: "palace"
+  const worldIdx = scenes.flatMap((s, n) => (s.world ? [n] : []));
+  const worldSpan = worldIdx.length ? { t0: timeline[worldIdx[0]].t0, t1: timeline[worldIdx[worldIdx.length - 1]].t1 } : null;
 
   return (
     <div
@@ -88,6 +92,9 @@ export default function Story({ scenes, startDelay, leaving, onFinish, onReplay,
       onPointerLeave={up}
     >
       <div className="story-frame">
+        {worldSpan && (
+          <PalaceWorld t0={worldSpan.t0} t1={worldSpan.t1} overlap={OVERLAP} paused={paused} fallback={scenes[worldIdx[0]].image || "/images/facade.jpg"} />
+        )}
         {scenes.map((s, n) => {
           const { t0, t1 } = timeline[n];
           const sceneStyle = {
@@ -100,7 +107,7 @@ export default function Story({ scenes, startDelay, leaving, onFinish, onReplay,
           return (
             <section
               key={n}
-              className={`scene${s.final ? " final" : ""}${s.flat || s.journey || s.careers ? " flat" : ""}${s.dense ? " dense" : ""}${s.ombre ? " ombre" : ""}${s.light ? " light" : ""} en-${s.enter ?? "fade"} ex-${scenes[n + 1]?.enter ?? "fade"} kb-${s.drift ?? DRIFTS[n % DRIFTS.length]}`}
+              className={`scene${s.world ? " world-scene" : ""}${!s.world && scenes[n + 1]?.world && scenes[n + 1]?.enter !== "page" ? " ex-world" : ""}${s.top ? " top" : ""}${s.final ? " final" : ""}${s.flat || s.journey || s.careers ? " flat" : ""}${s.dense ? " dense" : ""}${s.ombre ? " ombre" : ""}${s.light ? " light" : ""} en-${s.enter ?? "fade"} ex-${scenes[n + 1]?.enter ?? "fade"} kb-${s.drift ?? DRIFTS[n % DRIFTS.length]}`}
               style={sceneStyle}
             >
               <div className="scene-in">
@@ -114,7 +121,7 @@ export default function Story({ scenes, startDelay, leaving, onFinish, onReplay,
                   <div className="scene-img cr-bg" />
                   <Careers data={s.careers} />
                 </>
-              ) : (
+              ) : s.world ? null : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="scene-img" src={s.image} alt="" style={{ objectPosition: s.pos }} />
               )}
