@@ -20,6 +20,7 @@ const raw: Scene[] = [
     { kind: "emblem", text: "/images/ganesh-gold.png" },
     { kind: "eyebrow", text: "With the blessings of" },
     { kind: "script", text: "Pillaiyarappa", delay: 900 },
+    { kind: "tamil", text: "திருமண அழைப்பிதழ்", delay: 1500 },
   ] },
   // 0:08 - 0:15
   { image: "/images/frame-3.jpg", flat: true, enter: "slide", ms: 0, blocks: [
@@ -45,25 +46,26 @@ const raw: Scene[] = [
     { kind: "eyebrow", text: "And still, across every mile" },
     { kind: "script", text: "we chose love, and made it ours" },
   ] },
-  // 0:38 - 0:45
-  { image: "/images/pattern-elephant.jpg", ombre: true, tint: "10 66 44", enter: "page", ms: 0, blocks: [
+  // 0:38 - 1:05  ONE continuous 3D flight over Agaram Palace (world: "palace"): the fields, the fountain,
+  // the welcome board, through the doors and the hall, ending on the lotus-pond stage as the drop hits.
+  { image: "/images/facade.jpg", world: "palace", enter: "page", ms: 0, blocks: [
     { kind: "eyebrow", text: "Now we begin" },
     { kind: "script", text: "our most beautiful chapter" },
   ] },
   // 0:45 - 0:53
-  { image: "/images/reception-stage.jpg", pos: "50% 55%", light: true, enter: "slide", ms: 0, blocks: [
+  { image: "", world: "palace", top: true, ms: 0, blocks: [
     { kind: "eyebrow", text: "We invite you" },
     { kind: "script", text: "to witness it" },
     { kind: "text", text: "bless us, and celebrate with us" },
   ] },
   // 0:53 - 0:57  build-up; the words leave in the music's break (56.2 - 56.7 s)
-  { image: "/images/ceiling.jpg", pos: "50% 50%", enter: "doors", dense: true, ms: 0, blocks: [
+  { image: "", world: "palace", dense: true, ms: 0, blocks: [
     { kind: "script", text: "Three days." },
     { kind: "script", text: "Two celebrations." },
     { kind: "script", text: "One beginning." },
   ] },
   // 0:57 - 1:05  THE DROP: the first venue arrives on the hit
-  { image: "/images/facade.jpg", pos: "50% 45%", ms: 0, dense: true, textIn: 600, blocks: [
+  { image: "", world: "palace", ms: 0, dense: true, textIn: 600, blocks: [
     { kind: "eyebrow", text: "Join us at" },
     { kind: "script", text: "Agaram Palace" },
     { kind: "card", text: "Wednesday · 17th February 2027\nEngagement|5:00 PM\nSangeet|7:00 PM" },
