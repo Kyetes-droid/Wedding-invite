@@ -1,0 +1,213 @@
+/* ===== The invitation film (components/Story.tsx) =====
+   One shared timeline: every animation below is delayed to its own start time, so nothing steps or cuts. */
+.story { position: fixed; inset: 0; z-index: 90; background: #0d0512; display: grid; place-items: center; transition: opacity 0.8s ease; }
+.story.out { opacity: 0; }
+.story-frame { position: relative; width: var(--fw); height: 100svh; overflow: hidden; background: #120a0e; color: #fbf4e6; }
+.story.paused *, .story.paused *::before, .story.paused *::after { animation-play-state: paused !important; }
+
+/* scenes dissolve into each other: fade in over --ov, fade out over the next scene's fade in */
+/* the old scene stays fully opaque underneath while the next one fades in over it, then drops away: no dark dip mid-dissolve */
+.scene { position: absolute; inset: 0; opacity: 0; animation: sc-in var(--ov) ease-in-out var(--t0) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+.scene.final { animation: sc-in var(--ov) ease-in-out var(--t0) both; }
+@keyframes sc-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sc-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* the camera never stops moving; each scene drifts a different way */
+.scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; will-change: transform; animation: var(--kbname, kb-in) var(--kb) linear var(--t0) both; }
+/* six gentle camera moves, handed out in turn so no two neighbouring slides move the same way (Scene.drift can pick one) */
+.kb-in { --kbname: kb-in; } .kb-out { --kbname: kb-out; } .kb-pan-l { --kbname: kb-pan-l; } .kb-pan-r { --kbname: kb-pan-r; }
+.kb-in-d { --kbname: kb-in-d; } .kb-out-d { --kbname: kb-out-d; } .kb-none { --kbname: kb-none; }
+@keyframes kb-in { from { transform: scale(1.04); } to { transform: scale(1.18); } }
+@keyframes kb-out { from { transform: scale(1.18); } to { transform: scale(1.04); } }
+@keyframes kb-pan-l { from { transform: scale(1.12) translate3d(3.5%, 0, 0); } to { transform: scale(1.12) translate3d(-3.5%, 0, 0); } }
+@keyframes kb-pan-r { from { transform: scale(1.12) translate3d(-3.5%, 0, 0); } to { transform: scale(1.12) translate3d(3.5%, 0, 0); } }
+@keyframes kb-in-d { from { transform: scale(1.06) translate3d(1.6%, 1.8%, 0); } to { transform: scale(1.2) translate3d(-1.6%, -1.8%, 0); } }
+@keyframes kb-out-d { from { transform: scale(1.2) translate3d(-1.6%, 1.4%, 0); } to { transform: scale(1.06) translate3d(1.6%, -1.4%, 0); } }
+@keyframes kb-none { from { transform: none; } to { transform: none; } }
+
+.scene-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40, 18, 30, 0.3) 0%, rgba(40, 18, 30, 0.16) 40%, rgba(40, 18, 30, 0.4) 100%); }
+/* a warm light-leak that blooms as each scene arrives */
+.scene-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(ellipse 80% 55% at 50% 38%, rgba(255, 214, 140, 0.38), rgba(255, 214, 140, 0) 70%); animation: glow 2.6s ease-in-out var(--t0) both; }
+@keyframes glow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+.story-vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(20, 8, 16, 0.26) 100%); }
+
+.scene-body { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 4.5rem 1.8rem; text-align: center; text-shadow: 0 1px 3px rgba(20, 8, 16, 0.55), 0 2px 18px rgba(20, 8, 16, 0.5); pointer-events: none; }
+/* text eases in with a soft blur-to-sharp, then leaves slightly before its scene dissolves */
+.blk { margin: 0; opacity: 0; animation: blk-in 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) var(--bin) both, blk-out 1.1s ease-in var(--bout) forwards; }
+/* the closing scene never ends, so its lines only fade in */
+.scene.final .blk { animation: blk-in 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) var(--bin) both; }
+.blk-cta { margin-top: 1.4rem; display: grid; gap: 0.9rem; justify-items: center; pointer-events: auto; text-shadow: none; animation: blk-in 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) var(--bin) both; }
+@keyframes blk-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes blk-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -12px, 0); } }
+.blk-eyebrow { font-family: var(--serif); font-weight: 500; font-size: 0.95rem; letter-spacing: 0.34em; text-transform: uppercase; color: #f1d9a2; }
+.blk-script { font-family: var(--script); font-size: clamp(2.9rem, 13vw, 4.4rem); line-height: 1.1; color: #f6e1ae; }
+.blk-names { font-family: var(--script); font-size: clamp(2.2rem, 9.5vw, 3.2rem); line-height: 1.15; color: #f6e1ae; white-space: nowrap; }
+.blk-big { font-family: var(--serif); font-weight: 500; font-size: clamp(1.9rem, 8vw, 2.7rem); line-height: 1.2; }
+.blk-text { font-family: var(--serif); font-size: clamp(1.15rem, 4.6vw, 1.45rem); line-height: 1.5; color: #f3ead9; }
+.blk-small { font-size: 0.82rem; letter-spacing: 0.26em; text-transform: uppercase; color: #f1d9a2; }
+.story-replay { background: none; border: 0; color: #f3ead9; font: inherit; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; padding: 0.5rem; opacity: 0.85; }
+
+/* the only chrome: a quiet word that appears once the film has settled in */
+.story-skip {
+  position: absolute; z-index: 5; right: 1rem; bottom: calc(1.2rem + env(safe-area-inset-bottom)); border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(251, 244, 230, 0.7);
+  opacity: 0; animation: skip-in 1.2s ease 3.5s forwards;
+}
+@keyframes skip-in { to { opacity: 1; } }
+
+/* the full page fades in after the film */
+.static-in { animation: static-in 1s ease both; }
+@keyframes static-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* decorative frame artwork (Scene.flat): keep its own colours, only a whisper of shade for the text */
+.scene.flat .scene-shade { background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(8, 4, 10, 0.18), rgba(8, 4, 10, 0.04) 100%); }
+.scene.flat .scene-glow { display: none; }
+
+/* ===== Slide-to-slide transitions (Scene.enter) =====
+   All of them are long (--ov) and soft: the new slide always fades in WHILE it moves, so there is never a hard edge.
+   The content lives in .scene-in so the outgoing slide can drift or turn while the incoming one arrives.
+   What the outgoing slide does comes from the NEXT slide's type (ex-*). */
+.scene-in { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 50%; backface-visibility: hidden; }
+.scene.en-none, .scene.en-slide, .scene.en-rise, .scene.en-doors { opacity: 1; }
+.scene.en-none { animation: sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+.scene.en-slide { animation: tx-slide var(--ov) cubic-bezier(0.22, 0.61, 0.36, 1) var(--t0) both, tx-fade var(--ov) ease-in-out var(--t0) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+.scene.en-rise { animation: tx-rise var(--ov) cubic-bezier(0.22, 0.61, 0.36, 1) var(--t0) both, tx-fade var(--ov) ease-in-out var(--t0) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+/* doors: the new slide opens from the centre on a wide, feathered edge, like light spreading */
+.scene.en-doors {
+  animation: tx-doors var(--ov) cubic-bezier(0.3, 0, 0.3, 1) var(--t0) both, tx-fade var(--ov) ease-in-out var(--t0) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%, #000 66%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 34%, #000 66%, transparent 100%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+}
+/* soft veil: the new slide is simply there underneath, and the old one (raised above it) drifts up a touch and melts away */
+.scene.en-page { animation: sc-in 0.05s linear var(--t0) both, sc-out 0.05s linear calc(var(--t1) + var(--ov)) forwards; }
+.scene.ex-page { z-index: 2; }
+.scene.ex-page .scene-in { animation: ex-page var(--ov) cubic-bezier(0.33, 0, 0.25, 1) var(--t1) both; }
+.scene.ex-slide .scene-in { animation: ex-slide var(--ov) cubic-bezier(0.22, 0.61, 0.36, 1) var(--t1) both; }
+.scene.ex-rise .scene-in { animation: ex-rise var(--ov) cubic-bezier(0.22, 0.61, 0.36, 1) var(--t1) both; }
+.scene.final.en-fade { animation: sc-in var(--ov) ease-in-out var(--t0) both; }
+@keyframes tx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tx-slide { from { transform: translate3d(7%, 0, 0); } to { transform: none; } }
+@keyframes tx-rise { from { transform: translate3d(0, 5%, 0); } to { transform: none; } }
+@keyframes tx-doors { from { -webkit-mask-size: 0% 100%; mask-size: 0% 100%; } to { -webkit-mask-size: 300% 100%; mask-size: 300% 100%; } }
+@keyframes ex-slide { to { transform: translate3d(-5%, 0, 0); filter: brightness(0.78); } }
+@keyframes ex-rise { to { transform: translate3d(0, -4%, 0); filter: brightness(0.78); } }
+@keyframes ex-page { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -2.5%, 0) scale(1.03); } }
+
+/* closing slide: lots of text, so a darker wash; event cards */
+.scene.dense .scene-shade { background: linear-gradient(180deg, rgba(40, 18, 28, 0.42), rgba(40, 18, 28, 0.56)); }
+.blk-event { width: min(100%, 22rem); padding: 0.6rem 0 0.15rem; border-top: 1px solid rgba(216, 181, 102, 0.4); font-family: var(--serif); font-size: clamp(1.02rem, 4.2vw, 1.3rem); line-height: 1.45; white-space: pre-line; color: #f3ead9; }
+.blk-event::first-line { color: #f1d9a2; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.8em; font-weight: 600; }
+
+/* ===== "Two cities" journey (components/Journey.tsx) ===== */
+/* green and gold damask, tiled, with a calm dark glow behind the globe so the lines and names stay clear */
+.jr-bg {
+  background:
+    linear-gradient(180deg, rgba(4, 20, 12, 0.78) 0%, rgba(5, 24, 15, 0.5) 22%, rgba(6, 28, 18, 0.34) 50%, rgba(5, 24, 15, 0.52) 78%, rgba(4, 18, 11, 0.82) 100%),
+    radial-gradient(ellipse 86% 5.5% at 50% 22.6%, rgba(7, 32, 20, 0.7) 0%, rgba(7, 32, 20, 0.45) 60%, rgba(7, 32, 20, 0) 100%),
+    radial-gradient(ellipse 78% 36% at 50% 55%, rgba(7, 32, 20, 0.34) 0%, rgba(7, 32, 20, 0.18) 60%, rgba(7, 32, 20, 0) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(2, 14, 8, 0.22) 100%),
+    url(/images/pattern-damask.jpg) center top / 440px 440px repeat, #123a28;
+}
+.jr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jr-svg [style*="--d"], .jr-grid, .jr-sphere, .jr-head { animation-delay: calc(var(--t0) + var(--d, 300ms)); }
+.jr-sphere { fill: rgba(8, 36, 23, 0.74); stroke: rgba(216, 181, 102, 0.55); stroke-width: 0.8; opacity: 0; animation: jr-fade 1.2s ease both; }
+.jr-grid { fill: none; stroke: rgba(216, 181, 102, 0.26); stroke-width: 0.6; opacity: 0; animation: jr-fade 1.6s ease both; --d: 400ms; }
+.jr-head { paint-order: stroke; stroke: rgba(7, 32, 20, 0.9); stroke-width: 5px; font-family: var(--serif); font-size: 15px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; fill: #f1d9a2; opacity: 0; animation: jr-fade 1.2s ease both; --d: 500ms; }
+.jr-x { stroke: #f6e1ae; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: jr-draw 0.4s ease-out forwards; }
+.jr-ring { fill: none; stroke: #f6e1ae; stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: jr-ping 1.4s ease-out 2 both; }
+.jr-who { paint-order: stroke; stroke: rgba(7, 32, 20, 0.85); stroke-width: 3px; font-family: var(--script); font-size: 21px; fill: #f6e1ae; opacity: 0; animation: jr-fade 0.9s ease both; }
+.jr-place { paint-order: stroke; stroke: rgba(7, 32, 20, 0.85); stroke-width: 2.5px; font-family: var(--serif); font-size: 8.5px; letter-spacing: 0.2em; text-transform: uppercase; fill: #f1d9a2; opacity: 0; animation: jr-fade 0.9s ease both; }
+.jr-arc { fill: none; stroke: rgba(246, 225, 174, 0.5); stroke-width: 1.2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: 0; animation: jr-fade 0.8s ease both; }
+.jr-trail { fill: none; stroke: #f6e1ae; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-trail 2.8s linear forwards; }
+.jr-plane { opacity: 0; animation-duration: 2.8s; animation-timing-function: linear; animation-fill-mode: both; animation-delay: calc(var(--t0) + var(--d, 3500ms)); filter: drop-shadow(0 0 4px rgba(246, 225, 174, 0.7)); }
+@keyframes jr-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jr-draw { to { stroke-dashoffset: 0; } }
+@keyframes jr-trail { to { stroke-dashoffset: 0; } }
+@keyframes jr-ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(3.2); } }
+.jr-sphere, .jr-grid, .jr-head { animation-delay: calc(var(--t0) + var(--d, 300ms)); }
+
+/* ombre: dark glow in the centre for the words, the pattern shows toward the edges, which fall away to shade */
+.scene.ombre .scene-shade {
+  background:
+    radial-gradient(ellipse 82% 40% at 50% 50%, rgb(var(--tint) / 0.58) 0%, rgb(var(--tint) / 0.34) 55%, rgb(var(--tint) / 0) 100%),
+    radial-gradient(ellipse 110% 85% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(20, 8, 16, 0.22) 100%);
+}
+
+/* [Skip] at the top right; [pause / play] and [music] together at the bottom right */
+.story-skip { top: calc(1rem + env(safe-area-inset-top)); bottom: auto; right: 1rem; }
+.story-pp {
+  position: absolute; z-index: 6; right: 6.3rem; bottom: calc(1rem + env(safe-area-inset-bottom)); cursor: pointer;
+  font: inherit; font-size: 0.8rem; letter-spacing: 0.12em; color: #f6e1ae;
+  background: rgba(20, 8, 24, 0.55); border: 1px solid rgba(216, 181, 102, 0.7); border-radius: 999px; padding: 0.5rem 0.95rem;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.story-pp:hover { background: rgba(20, 8, 24, 0.75); }
+
+/* light photos (Scene.light): dark rose-brown words on a soft cream glow, nothing dark laid over the picture */
+.scene.light .scene-shade { background: radial-gradient(ellipse 85% 34% at 50% 48%, rgba(255, 247, 234, 0.62) 0%, rgba(255, 247, 234, 0.34) 60%, rgba(255, 247, 234, 0) 100%); }
+.scene.light .scene-body { text-shadow: 0 0 12px rgba(255, 247, 234, 0.95), 0 0 3px rgba(255, 247, 234, 0.8); }
+.scene.light .blk-eyebrow, .scene.light .blk-script, .scene.light .blk-text, .scene.light .blk-big, .scene.light .blk-small { color: #5b2a22; }
+
+/* ===== "Different careers": two medallions that glide together (components/Careers.tsx) ===== */
+.cr-bg { background: radial-gradient(ellipse 80% 40% at 50% 52%, rgba(70, 16, 90, 0.35) 0%, rgba(70, 16, 90, 0) 100%), url(/images/careers-purple.jpg) center / cover no-repeat, #3a0a4a; }
+.cr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cr-l { fill: none; stroke: #f6e1ae; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-h { font-family: var(--script); font-size: 30px; fill: #f6e1ae; opacity: 0; animation: jr-fade 1.2s ease forwards; }
+.cr-who { font-family: var(--script); font-size: 20px; fill: #f6e1ae; stroke: none; opacity: 0; animation: jr-fade 0.9s ease forwards; }
+.cr-role { font-family: var(--serif); font-size: 7.5px; letter-spacing: 0.16em; text-transform: uppercase; fill: #f1d9a2; stroke: none; opacity: 0; animation: jr-fade 0.9s ease forwards; }
+.cr-d { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: cr-draw 0.9s ease-out forwards; }
+/* opacity stays 0 until a line starts drawing, so the round line-caps never leave a dot at its start */
+@keyframes cr-draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+.cr-f { opacity: 0; animation: jr-fade 0.7s ease forwards; }
+.cr-art { stroke-width: 3; }
+.cr-fine { stroke: #bf995d; stroke-width: 1.4; opacity: 0.8; }
+.cr-thread { fill: none; stroke: #e0697a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 3px rgba(224, 105, 122, 0.45)); animation: jr-trail 1.8s ease-in-out both; animation-delay: calc(var(--t0) + 4000ms); }
+.cr-trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-trail 2.4s linear both; }
+.cr-ring-paths { animation-delay: calc(var(--t0) + 5400ms); }
+.cr-paths .cr-heart { fill: #f6e1ae; }
+.cr-m-r2 { animation: cr-come-r2 1500ms cubic-bezier(0.45, 0.05, 0.3, 1) both; animation-delay: calc(var(--t0) + 3900ms); }
+@keyframes cr-come-r2 { from { transform: translateX(0); } to { transform: translateX(-61px); } }
+.cr-node { fill: #f6e1ae; }
+.cr-ufc { font-family: var(--serif); font-weight: 600; font-size: 12px; letter-spacing: 0.16em; fill: #f6e1ae; stroke: none; }
+.cr-fill { fill: #f6e1ae; }
+.cr-blush { fill: #e0697a; stroke: none; opacity: 0; animation: cr-blush 1.2s ease-out both; animation-delay: calc(var(--t0) + 5400ms); }
+@keyframes cr-blush { to { opacity: 0.5; } }
+.cr-fine { stroke-width: 1; opacity: 0.7; }
+.cr-eye { fill: #f6e1ae; }
+.cr-stitch { stroke-dasharray: 2 3; stroke-width: 1.2; animation: cr-stitch 0.9s ease-out forwards; }
+@keyframes cr-stitch { from { opacity: 0; stroke-dashoffset: 0; } to { opacity: 0.8; stroke-dashoffset: 0; } }
+.cr-mesh .cr-l { stroke-width: 1.6; }
+.cr-mesh .cr-heart { fill: #f6e1ae; }
+.cr-visor { fill: rgba(246, 225, 174, 0.16); }
+.cr-dot { fill: #f6e1ae; stroke: none; opacity: 0; animation: jr-fade 0.7s ease forwards; }
+.cr-svg [style*="--d"] { animation-delay: calc(var(--t0) + var(--d, 0ms)); }
+/* the two medallions glide together and touch at 5.4 s */
+.cr-m-l { animation: cr-come-l 1500ms cubic-bezier(0.45, 0.05, 0.3, 1) both; animation-delay: calc(var(--t0) + 3900ms); }
+.cr-m-r { animation: cr-come-r 1500ms cubic-bezier(0.45, 0.05, 0.3, 1) both; animation-delay: calc(var(--t0) + 3900ms); }
+.cr-ring { fill: none; stroke: #f6e1ae; stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: jr-ping 1.5s ease-out 2 forwards; animation-delay: calc(var(--t0) + 5800ms); }
+.cr-spark { fill: none; stroke: #f6e1ae; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: cr-spark 1.1s ease-out both; animation-delay: calc(var(--t0) + 5400ms); }
+.cr-heart { fill: #e0697a; opacity: 0; animation: cr-heart 2.4s ease-out both; animation-delay: calc(var(--t0) + 5800ms); }
+@keyframes cr-come-l { from { transform: translateX(0); } to { transform: translateX(45px); } }
+@keyframes cr-come-r { from { transform: translateX(0); } to { transform: translateX(-45px); } }
+@keyframes cr-spark { 0% { opacity: 0; stroke-dashoffset: 1; } 25% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes cr-heart { 0% { opacity: 0; transform: translateY(8px) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1); } }
+
+/* event cards: a quiet frosted panel that takes its colour from the picture behind it, with a hairline gold edge */
+.blk-card {
+  width: min(100%, 21.5rem); padding: 0.75rem 1.1rem 0.8rem; display: grid; gap: 0.3rem; text-align: left;
+  background: rgba(48, 26, 22, 0.34); border: 1px solid rgba(246, 225, 174, 0.42); border-radius: 12px;
+  text-shadow: 0 1px 6px rgba(20, 8, 16, 0.45);
+}
+.cd-date { font-family: var(--serif); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #f1d9a2; text-align: center; padding-bottom: 0.35rem; border-bottom: 1px solid rgba(246, 225, 174, 0.25); }
+.cd-date .ord { font-size: 0.62em; vertical-align: super; line-height: 0; letter-spacing: 0.08em; text-transform: lowercase; }
+.cd-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--serif); font-size: clamp(1.05rem, 4.4vw, 1.3rem); color: #f7efe0; }
+.cd-row b { font-weight: 600; letter-spacing: 0.04em; color: #f6e1ae; white-space: nowrap; }
+.blk-address { white-space: pre-line; max-width: 19rem; font-family: var(--serif); font-style: italic; font-size: clamp(0.92rem, 3.7vw, 1.06rem); line-height: 1.45; color: rgba(247, 239, 224, 0.9); }
+
+/* a small picture above the words (Block kind "emblem") */
+.blk-emblem { display: grid; place-items: center; margin-bottom: 0.1rem; }
+.blk-emblem img { height: clamp(3.3rem, 9svh, 4.2rem); width: auto; opacity: 0.82; filter: saturate(0.72) brightness(1.02); }
+
+/* a script-lettered highlight inside a serif line (*like this* in the text) */
+.blk em.hl { font-family: var(--script); font-style: normal; font-weight: 400; color: #f6e1ae; font-size: 1.32em; line-height: 1; padding: 0 0.04em; }
+.blk-big { font-weight: 600; }

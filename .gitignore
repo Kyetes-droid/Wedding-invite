@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules
+.next
+.tools
+.data
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# local secrets (keep the template)
+.env*
+!.env.example
+
+# logs and editor/assistant state
+dev.log
+*.log
+.claude/
+
+# source media and renders kept on the laptop, not in the repo
+# (optimised copies of the pictures and the audio live in public/)
+Images/
+*.mp4
+*.m4a
